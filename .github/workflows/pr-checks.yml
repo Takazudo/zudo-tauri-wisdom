@@ -233,6 +233,10 @@ jobs:
           # github.run_id is stable across re-runs; upload-artifact@v4 errors on a
           # duplicate artifact name unless overwrite is set, so a re-run would fail.
           overwrite: true
+          # package reads dist/.zfb-cloudflare-modules.json. upload-artifact
+          # omits dotfiles unless this is set.
+          # workaround for https://github.com/Takazudo/zudo-front-builder/issues/5061
+          include-hidden-files: true
 
   # ---------------------------------------------------------------------------
   # Job: HTML validate
