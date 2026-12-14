@@ -80,9 +80,9 @@ else
 fi
 
 # ── Step 5: Wrangler pin check ────────────────────────
-# Requires node_modules (reads the zfb platform binary's embedded
-# EXPECTED_WRANGLER_VERSION). Catches a zfb bump that left the wrangler
-# pin stale, which would silently break local `zfb dev`/`preview`.
+# Requires node_modules (reads the zfb platform binary). zfb 9 removed the
+# wrangler preview gate; the check passes when that anchor string is absent
+# and still fails if a future binary names a version this repo does not pin.
 step "Wrangler pin check (check:wrangler-pin)"
 if (cd "$ROOT_DIR" && pnpm check:wrangler-pin); then
   pass "Wrangler pin check passed"
