@@ -4,17 +4,17 @@ Takazudo's Tauri v2 dev notes, built with zudo-doc (zfb stack, MDX, zudo-react a
 
 ## Commands
 
-Use Node.js 24 (`>=24 <25`) and the pnpm version pinned in `package.json`.
+Use Node.js 26.13.1 or newer (`>=26.13.1`) and the pnpm version pinned in `package.json`.
 
 ```bash
-pnpm dev              # Start dev: zfb dev server (port 4321) + doc-history-server (4322), via run-p
+pnpm dev              # zfb dev (port 4321) + doc-history-server (4322) + docSources watcher
 pnpm build            # Build static site via zfb build
-pnpm preview          # Preview built site
+pnpm preview          # Package the Cloudflare build and preview it with Workerd
 pnpm check            # zfb type checking
 pnpm check:html       # Validate built HTML (html-validate dist/**/*.html)
 pnpm check:links      # Check for broken links in dist/
 pnpm check:pin-parity # Verify pin version parity across packages
-pnpm check:wrangler-pin # Verify wrangler version is pinned correctly
+pnpm check:wrangler-pin # Passes while zfb 9 has no wrangler preview gate
 pnpm check:template-drift # Check for template drift vs upstream
 pnpm format:md        # Format MDX files (write)
 pnpm format:md:check  # Format MDX files (check only)
@@ -22,9 +22,11 @@ pnpm b4push           # Pre-push validation (format + drift + pins + typecheck +
 pnpm setup:doc-skill  # Generate tauri-wisdom skill + symlink all skills
 ```
 
-> zudo-doc 7.x note: doc-history now runs as a separate process (`dev:history`),
-> so `pnpm dev` uses `run-p` to launch it alongside `zfb dev`. z-index tokens are
-> package-owned in 7.x, so the old `gen:z-index` / `check:z-index` scripts are gone.
+> zudo-doc 17 note: doc-history runs as a separate process (`dev:history`), and
+> `docSources` regenerates through `dev:sources` (`zudo-doc sources watch`).
+> `pnpm dev` starts both beside `zfb dev` with `run-parallel`. z-index tokens are
+> package-owned, so the old `gen:z-index` / `check:z-index` scripts are gone.
+> Omitting `themePack` selects Graphite, the default theme pack.
 
 ## Content Structure
 
@@ -34,7 +36,7 @@ pnpm setup:doc-skill  # Generate tauri-wisdom skill + symlink all skills
 
 **Bilingual rule**: When creating or updating any doc page, ALWAYS update both the English (`docs/`) and Japanese (`docs-ja/`) versions in the same PR. Keep code blocks identical between languages -- only translate surrounding prose. If a Japanese version does not yet exist, create it.
 
-**Exception**: Pages with `generated: true` in frontmatter (e.g., claude-resources auto-generated pages) do not require Japanese translations.
+**Exception**: Pages with `generated: true` in frontmatter (for example docSources pages) do not require Japanese translations.
 
 ## Content Categories
 
@@ -48,12 +50,7 @@ Top-level directories under `src/content/docs/`. Directories with header nav ent
 - `deployment/` - Build bundle, macOS pitfalls, cargo cache, node download
 - `mobile/` - Mobile (iOS/Android) Tauri setup and patterns
 - `recipes/` - Real-world app patterns (doc viewer, text editor, multi-config)
-- `claude/` - Claude Code integration docs
-
-Auto-generated directories (no header nav entry, managed by claude-resources integration):
-
-- `claude-md/` - CLAUDE.md file documentation (`noPage: true`)
-- `claude-skills/` - Claude Skills documentation (`noPage: true`)
+- `claude/` - Claude Code docs. The `docSources` claude-code preset generates instructions, commands, skills, and agents under this mount from `.claude/` and `CLAUDE.md`. Those generated files are gitignored.
 
 ## Writing Docs
 
@@ -61,7 +58,7 @@ All documentation files use `.mdx` format with YAML frontmatter.
 
 ### Frontmatter Fields
 
-The whole site is configured through a single `zudoDoc({...})` call in `zfb.config.ts` (zudo-doc 7.x single-entry config API). The frontmatter schema and content collections are package-owned defaults (`@takazudo/zudo-doc`) — there is NO `src/config/docs-schema.ts` and NO `src/content.config.ts`. To override the schema, pass `buildDocsSchema` to `zudoDoc()`.
+The whole site is configured through a single `zudoDoc({...})` call in `zfb.config.ts` (zudo-doc single-entry config API). The frontmatter schema and content collections are package-owned defaults (`@takazudo/zudo-doc`) — there is NO `src/config/docs-schema.ts` and NO `src/content.config.ts`. To override the schema, pass `buildDocsSchema` to `zudoDoc()`.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
@@ -243,7 +240,7 @@ The `tauri-wisdom` skill (`.claude/skills/tauri-wisdom/SKILL.md`) is **generated
 
 ## Project Layout
 
-The zudo-doc 7.x host surface is provided by the `@takazudo/zudo-doc`
+The zudo-doc 10 host surface is provided by the `@takazudo/zudo-doc`
 package (config API, components, utils, types, route helpers, design tokens are
 all package-owned). The project ships only a thin shell:
 
@@ -265,11 +262,11 @@ scripts/                  # host check/gen scripts (drift, pins, links, doc-skil
 - Base path: `/` (root — no subpath prefix)
 - Live URL: `https://zudo-tauri-wisdom.takazudomodular.com/`
 - Config: `zfb.config.ts` — the entire site config is one `zudoDoc({...})` call
-  (`@takazudo/zudo-doc/config`); there is no `src/config/settings.ts` in 7.x
+  (`@takazudo/zudo-doc/config`); there is no `src/config/settings.ts`
 
 ## CI/CD
 
 - PR checks: typecheck + build + Cloudflare Workers static assets preview
-- Main deploy: build -> `wrangler deploy` -> Cloudflare Workers + IFTTT notification
+- Main deploy: build -> `zfb-adapter-cloudflare package` -> `cf deploy --prebuilt` -> Cloudflare Workers + IFTTT notification
 - Hosting: **Cloudflare Workers static assets** (not Pages)
 - Secrets: `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `IFTTT_PROD_NOTIFY`

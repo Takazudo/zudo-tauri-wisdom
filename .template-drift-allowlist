@@ -1,20 +1,25 @@
-# Reconciled against published create-zudo-doc 7.0.0 (2026-10-15).
-# Every base/i18n file was compared; tsconfig.json now matches exactly.
+# Reconciled against published create-zudo-doc 17.0.1 (2026-12-14).
+# Every base/i18n file was compared. index.tsx, tsconfig.json, check-links.js,
+# and the four favicons still match the template bytes.
 # Allowlisted paths are manually reconciled on each scaffold bump because
 # the drift gate skips their contents. Keep these divergences intentional.
 
-# Noto Sans JP/Futura fonts, normal title/logo weights, and Fjord token overrides.
-# The package CSS imports/layers remain identical to the 7.0.0 template.
+# Noto Sans JP/Futura fonts and normal title/logo weights. These token
+# overrides win over whichever theme pack is active, including Graphite
+# (selected by omitting themePack). The package CSS imports/layers remain
+# identical to the 17.0.1 template.
 src/styles/global.css
 
 # Published docHistory transformer output: DocHistoryBoundary is registered
-# through defineChromeBindings in both EN and locale route stubs.
+# through defineChromeBindings in both EN and locale route stubs. The stubs
+# otherwise match the 17.0.1 templates (createChromeLoader + getDocPageStaticProps).
 pages/docs/[[...slug]].tsx
 pages/[locale]/docs/[[...slug]].tsx
 
 # Local tauri-wisdom name and Claude/Codex targets; generated skill is ignored.
-# The local fork still uses fixed EN/JA directories and pnpm format:md; it has
-# not adopted upstream main-worktree path resolution, config-based locale
-# discovery, refusal to overwrite real symlink targets, or Bash 3.2 support.
-# Upstream script bytes are unchanged between published 6.0.0 and 7.0.0.
+# The local fork still uses fixed EN/JA directories and pnpm format:md. It
+# keeps the short skill text rather than the 17.0.1 AUTHORING.md placement
+# essay, config-based locale discovery, symlink-overwrite refusal, or Bash 3.2
+# support. The porcelain `git worktree list` parser matches the 17.0.1 template
+# (create-zudo-doc 9.1.4, zudolab/zudo-doc#4705).
 scripts/setup-doc-skill.sh

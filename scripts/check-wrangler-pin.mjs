@@ -6,15 +6,14 @@
 //
 // WHY THIS EXISTS (hidden cross-package contract — not recoverable from this
 // repo's code alone):
-//   zfb's `dev` / `preview` commands run a hard gate. zfb shells out to
-//   `pnpm exec wrangler --version` and refuses to start the local server
-//   unless that version EXACTLY equals a wrangler version pinned *inside the
-//   zfb binary* (its EXPECTED_WRANGLER_VERSION — see upstream
-//   crates/zfb-toolchain-pins). zfb bumps that expectation across releases
-//   (next.35 expected 4.72.0, next.36 expects 4.85.0), so a
-//   `pnpm up @takazudo/zfb` that forgets to re-pin `wrangler` in package.json
-//   silently breaks local `pnpm dev` / `pnpm preview`. Nothing else catches it:
-//   `pnpm build` has no wrangler gate, and CI never runs `zfb dev`/`preview`.
+//   Through zfb 8, `dev` / `preview` ran a hard gate. zfb shelled out to
+//   `pnpm exec wrangler --version` and refused to start unless that version
+//   EXACTLY equalled a wrangler version pinned inside the zfb binary. zfb 9
+//   removed that gate and `ZFB_SKIP_WRANGLER_VERSION_CHECK`. Adapter preview
+//   now serves packaged Cloudflare Build Output through Workerd (`cf`), so a
+//   missing anchor string is the expected result and this check passes.
+//   If a future zfb puts the anchor back, the comparison below enforces the
+//   pin again.
 //
 // This guard extracts zfb's expected wrangler version from the installed
 // platform binary and asserts the installed wrangler matches it — the same

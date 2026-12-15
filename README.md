@@ -6,12 +6,12 @@ Takazudo's Tauri v2 dev notes, built with zudo-doc (zfb stack, MDX, zudo-react a
 
 ## Commands
 
-Use Node.js 24 (`>=24 <25`) and the pnpm version pinned in `package.json`.
+Use Node.js 26.13.1 or newer (`>=26.13.1`) and the pnpm version pinned in `package.json`.
 
 ```bash
-pnpm dev              # Start zfb dev server (port 4321)
+pnpm dev              # zfb dev (port 4321), doc history, and the docSources watcher
 pnpm build            # Build static site via zfb build
-pnpm preview          # Preview built site
+pnpm preview          # Package the Cloudflare build and preview it with Workerd
 pnpm check            # zfb type checking
 pnpm format:md        # Format MDX files
 pnpm b4push           # Pre-push validation (format + typecheck + build)
@@ -36,7 +36,7 @@ zfb.config.ts   # Single zudoDoc() configuration (identity, features, nav, adapt
 
 **Bilingual rule**: When creating or updating any doc page, ALWAYS update both the English (`docs/`) and Japanese (`docs-ja/`) versions in the same PR. Keep code blocks identical between languages -- only translate surrounding prose.
 
-**Exception**: Pages with `generated: true` in frontmatter (e.g., claude-resources auto-generated pages) do not require Japanese translations.
+**Exception**: Pages with `generated: true` in frontmatter (for example docSources pages) do not require Japanese translations.
 
 ## Content Categories
 
@@ -50,12 +50,7 @@ Top-level directories under `src/content/docs/`. Directories with header nav ent
 - `deployment/` - Build bundle, macOS pitfalls, cargo cache, node download
 - `mobile/` - Mobile (iOS/Android) Tauri setup and patterns
 - `recipes/` - Real-world app patterns (doc viewer, text editor, multi-config)
-- `claude/` - Claude Code integration docs
-
-Auto-generated directories (no header nav entry, managed by claude-resources integration):
-
-- `claude-md/` - CLAUDE.md file documentation (`noPage: true`)
-- `claude-skills/` - Claude Skills documentation (`noPage: true`)
+- `claude/` - Claude Code docs. Generated instructions, commands, skills, and agents come from the `docSources` claude-code preset.
 
 ## Topics
 
@@ -78,7 +73,7 @@ Auto-generated directories (no header nav entry, managed by claude-resources int
 
 - **Hosting**: Cloudflare Workers static assets (not Pages)
 - **PR checks**: typecheck + build + Workers preview (`*.workers.dev` URL posted as PR comment)
-- **Main deploy**: build -> `wrangler deploy` -> Workers production + IFTTT notification
+- **Main deploy**: build -> package Cloudflare Build Output -> `cf deploy --prebuilt` -> Workers production + IFTTT notification
 - **Secrets**: `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `IFTTT_PROD_NOTIFY`
 
 ## License

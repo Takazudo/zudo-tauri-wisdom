@@ -2,6 +2,9 @@ allowBuilds:
   esbuild: true
   sharp: true
   workerd: true
+# pnpm 12 reads trust settings here. .npmrc is auth and registry only.
+trustPolicyExclude:
+  - undici-types@6.21.0
 # Exempt the first-party toolchain from pnpm's minimumReleaseAge supply-chain
 # gate (~24h). We deliberately track freshly-published @takazudo/* + create-zudo-doc
 # releases, which are routinely newer than the cutoff. NOTE: the lockfile verify

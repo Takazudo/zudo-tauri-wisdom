@@ -11,7 +11,8 @@ import { zudoDoc } from "@takazudo/zudo-doc/config";
 export default defineConfig(
   zudoDoc({
     // ── Deploy shell ──────────────────────────────────────────────────────
-    // Cloudflare adapter — required for the Workers deploy. Bindings via wrangler.toml.
+    // Cloudflare adapter — required for the Workers deploy. Bindings live in
+    // cloudflare.config.ts. zfb 9 packages the build and previews it with Workerd.
     adapter: "@takazudo/zfb-adapter-cloudflare",
     // Pin the dev/preview port — the generated CLAUDE.md and the Tauri dev
     // wrappers assume 4321 (also the package default).
@@ -57,7 +58,9 @@ export default defineConfig(
     // `home.wide`, so the package-owned route is used again and index.tsx is
     // back to the locked 1-line re-export.
     home: { wide: true },
-    themePack: "fjord",
+    // Graphite, the current default. create-zudo-doc writes `themePack` only
+    // when the choice differs from the pack omission resolves to. On a
+    // light/dark site that pack is Graphite, so the field stays unset.
 
     // ── Locales (bilingual EN default + JA) ───────────────────────────────
     locales: {
@@ -82,18 +85,12 @@ export default defineConfig(
     sidebarResizer: true,
     sidebarToggle: true,
     imageEnlarge: true,
-    claudeResources: {
-      claudeDir: ".claude",
-    },
-    // Claude-resources pages are English-only (auto-generated, no JA mirror),
-    // so their route prefixes are served unprefixed only.
-    defaultLocaleOnlyPrefixes: [
-      "/docs/claude/",
-      "/docs/claude-md/",
-      "/docs/claude-skills/",
-      "/docs/claude-agents/",
-      "/docs/claude-commands/",
-    ],
+    // Replaces claudeResources (removed in zudo-doc 14). Generated pages live
+    // under /docs/claude/{instructions,commands,skills,agents}/. The authored
+    // Japanese stub at docs-ja/claude/index.mdx stays; the prefix below keeps
+    // the generator from writing a locale index over it.
+    docSources: [{ id: "claude", preset: "claude-code", root: ".claude" }],
+    defaultLocaleOnlyPrefixes: ["/docs/claude/"],
 
     // ── Chrome: footer + header nav ───────────────────────────────────────
     footer: {
@@ -109,7 +106,7 @@ export default defineConfig(
       { label: "Deployment", path: "/docs/deployment", categoryMatch: "deployment" },
       { label: "Mobile", path: "/docs/mobile", categoryMatch: "mobile" },
       { label: "Recipes", path: "/docs/recipes", categoryMatch: "recipes" },
-      { label: "Claude", path: "/docs/claude", categoryMatch: "claude" },
+      { label: "Claude", path: "/docs/claude", categoryMatch: "claude", versioned: false },
     ],
     headerRightItems: [
       { type: "component", component: "github-link" },
