@@ -4,7 +4,7 @@ Takazudo's Tauri v2 dev notes, built with zudo-doc (zfb stack, MDX, zudo-react a
 
 ## Commands
 
-Use Node.js 26.13.1 or newer (`>=26.13.1`) and the pnpm version pinned in `package.json`.
+Use Node.js 26.15.0 or newer (`>=26.15.0`) and the pnpm version pinned in `package.json`.
 
 ```bash
 pnpm dev              # zfb dev (port 4321) + doc-history-server (4322) + docSources watcher
@@ -22,7 +22,7 @@ pnpm b4push           # Pre-push validation (format + drift + pins + typecheck +
 pnpm setup:doc-skill  # Generate tauri-wisdom skill + symlink all skills
 ```
 
-> zudo-doc 17 note: doc-history runs as a separate process (`dev:history`), and
+> zudo-doc 19 note: doc-history runs as a separate process (`dev:history`), and
 > `docSources` regenerates through `dev:sources` (`zudo-doc sources watch`).
 > `pnpm dev` starts both beside `zfb dev` with `run-parallel`. z-index tokens are
 > package-owned, so the old `gen:z-index` / `check:z-index` scripts are gone.
