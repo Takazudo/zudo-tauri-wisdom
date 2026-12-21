@@ -6,7 +6,7 @@ Takazudo's Tauri v2 dev notes, built with zudo-doc (zfb stack, MDX, zudo-react a
 
 ## Commands
 
-Use Node.js 26.13.1 or newer (`>=26.13.1`) and the pnpm version pinned in `package.json`.
+Use Node.js 26.15.0 or newer (`>=26.15.0`) and the pnpm version pinned in `package.json`.
 
 ```bash
 pnpm dev              # zfb dev (port 4321), doc history, and the docSources watcher
