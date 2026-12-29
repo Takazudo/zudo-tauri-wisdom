@@ -97,6 +97,7 @@ export default defineConfig(
       links: [],
       copyright: `Copyright © ${new Date().getFullYear()} <a href="https://x.com/Takazudo" rel="nofollow noreferrer noopener" target="_blank">Takazudo</a>. Built with <a href="https://zudo-doc.takazudomodular.com/" rel="nofollow noreferrer noopener" target="_blank">zudo-doc</a>. Enjoy synth on <a href="https://takazudomodular.com/" rel="nofollow noreferrer noopener" target="_blank">Takazudo Modular</a>.`,
     },
+    chromeBindingsModule: "./src/chrome-bindings.tsx",
     headerNav: [
       { label: "Overview", path: "/docs/getting-started", categoryMatch: "getting-started" },
       { label: "Architecture", path: "/docs/architecture", categoryMatch: "architecture" },
